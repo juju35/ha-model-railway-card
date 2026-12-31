@@ -1,4 +1,4 @@
-import { mrWords } from "./card.js";
+import { esc, mrWords } from "./card.js";
 import { normalizeConfig } from "./model.js";
 
 export class ModelRailwayCardEditor extends HTMLElement {
@@ -15,7 +15,7 @@ export class ModelRailwayCardEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    this._render();
+    if (this._lastLang !== hass?.language) this._render();
   }
 
   _emit(patch) {
@@ -24,6 +24,7 @@ export class ModelRailwayCardEditor extends HTMLElement {
   }
 
   _render() {
+    this._lastLang = this._hass?.language;
     const w = mrWords(this._hass);
     const c = this._config || {};
     this.shadowRoot.innerHTML = `<style>
@@ -31,13 +32,13 @@ export class ModelRailwayCardEditor extends HTMLElement {
       label{display:flex;justify-content:space-between;align-items:center;gap:12px}
       input,select{padding:5px 8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit}
     </style><div class="ed">
-      <label><span>${w.ed_title}</span><input id="title" value="${c.title || ""}"></label>
+      <label><span>${w.ed_title}</span><input id="title" value="${esc(c.title || "")}"></label>
       <label><span>${w.ed_layout}</span><select id="layout">
         <option value="plan" ${c.layout === "plan" ? "selected" : ""}>${w.layout_plan}</option>
         <option value="blocks" ${c.layout === "blocks" ? "selected" : ""}>${w.layout_blocks}</option>
         <option value="turnouts" ${c.layout === "turnouts" ? "selected" : ""}>${w.layout_turnouts}</option>
       </select></label>
-      <label><span>${w.ed_prefix}</span><input id="prefix" value="${c.mqtt_prefix || "/trains/track/turnout"}"></label>
+      <label><span>${w.ed_prefix}</span><input id="prefix" value="${esc(c.mqtt_prefix || "/trains/track/turnout")}"></label>
       <label><span>${w.ed_illustration}</span><input id="ill" type="checkbox" ${c.illustration !== false ? "checked" : ""}></label>
       <label><span>${w.ed_illustration_theme}</span><select id="theme">
         <option value="auto" ${c.illustration_theme === "auto" ? "selected" : ""}>${w.theme_auto}</option>
