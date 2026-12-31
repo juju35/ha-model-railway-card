@@ -32,6 +32,10 @@ Show occupied sections on a track plan and control points and signals through JM
 - **90 px illustrated day/night SVG header** with light/dark theme support
 - **22 languages** with English inline and 21 lazy-loaded translation bundles
 
+## Prerequisites
+
+- Home Assistant 2024.1.0 or newer and an MQTT broker connected to JMRI (optional for previewing).
+
 <!-- ha-marketplace:exclude-start -->
 ## Installation
 
@@ -72,6 +76,10 @@ illustration_theme: auto # auto | day | night
 | Plan | Blocks | Turnouts | Mini |
 | --- | --- | --- | --- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan.png" alt="Model Railway plan" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks.png" alt="Model Railway blocks" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts.png" alt="Model Railway turnouts" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini.png" alt="Model Railway mini" width="200"></picture> |
+
+## How it works
+
+Block occupancy and turnout states are resolved from configured entities or YAML values. Clicking a turnout button publishes `CLOSED`/`THROWN` to your JMRI MQTT topic prefix. Only configured entities trigger redraws.
 
 ## Development
 
