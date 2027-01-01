@@ -157,5 +157,7 @@ export class ModelRailwayCard extends CardBase {
     }
 
     this._fill(`${dark ? "dark" : ""} tone-${tone}`.trim(), { look, art, head, body });
+    // The train follows the clock of the page: a turnout thrown redraws the scene, and the train goes on from where it was.
+    for (const train of this.shadowRoot.querySelectorAll(".train")) for (const run of train.getAnimations()) if (run.startTime !== 0) run.startTime = 0;
   }
 }
