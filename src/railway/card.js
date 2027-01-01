@@ -123,7 +123,7 @@ export class ModelRailwayCard extends CardBase {
     const pillTxt = occ > 0 ? `${occ} ${this._t("occupied")}` : this._t("clear");
 
     const header = `<header class="banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}">
-      ${cfg.illustration ? `${railwayScene({ layout: cfg.layout, night, uid: this._uid })}<div class="scrim"></div>` : ""}
+      ${cfg.illustration ? `${railwayScene({ night, uid: this._uid, occupied: occ > 0, thrown: turnouts.slice(0, 3).map((x) => x.thrown) })}<div class="scrim"></div>` : ""}
       <div class="head">
         <div class="badge">${svgPath(MR_ICONS.train)}</div>
         <div class="titles">

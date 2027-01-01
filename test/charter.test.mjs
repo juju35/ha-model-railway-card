@@ -35,12 +35,23 @@ test("charter: no filled buttons, 10 px tiles, 90 px banner, 40 px badge", () =>
   assert.ok(buttonTransparent && hoverTintOk && tileRadiusOk && bannerHeightOk && badgeSizeOk);
 });
 
-test("scenes render for all 3 layouts in day and night without round halos", () => {
-  for (const layout of ["plan", "blocks", "turnouts"]) {
-    for (const night of [false, true]) {
-      const svg = railwayScene({ layout, night, uid: "t1" });
-      assert.ok(svg.includes('viewBox="0 0 520 90"'));
-      assert.ok(!svg.includes("radialGradient"));
-    }
+test("the scene is drawn by day and by night, without round halos, and with ids of its own", () => {
+  for (const night of [false, true]) {
+    const svg = railwayScene({ night, uid: "t1", ...{ occupied: true, thrown: [true, false] } });
+    assert.ok(svg.includes('viewBox="0 0 520 90"'));
+    assert.ok(!svg.includes("radialGradient"));
+    assert.ok(!/undefined|NaN|@/.test(svg));
+    assert.ok(svg.includes('id="t1-sky"') || svg.includes('id="t1sky"'));
+    assert.ok(!railwayScene({ night, uid: "t2", ...{ occupied: true, thrown: [true, false] } }).includes('"t1'));
   }
+});
+
+test("the scene follows what the card knows", () => {
+  const scene = (state) => railwayScene({ night: false, uid: "t1", occupied: true, thrown: [], ...state });
+  assert.notEqual(scene(), scene({ occupied: false }));
+  const levers = (svg, colour) => svg.split(`fill="${colour}"`).length - 1;
+  const svg = scene({ thrown: [true, false, false] });
+  const none = scene();
+  assert.equal(levers(svg, "#f0a53c") - levers(none, "#f0a53c"), 1);
+  assert.equal(levers(svg, "#35b06a") - levers(none, "#35b06a"), 2);
 });

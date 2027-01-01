@@ -28,6 +28,7 @@ Show occupied sections on a track plan and control points and signals through JM
 
 - **Turnouts through JMRI over MQTT**, or through the switches of Home Assistant
 - **The order is shown at once**, then the state of the sensor: after 5 s without an answer, the card shows the real state again
+- The illustrated header shows the train while a block is occupied, and a lever for each of the first three turnouts
 - Visual editor for both cards
 - Light and dark themes
 - 22 languages, those of Home Assistant; English is used for the others
