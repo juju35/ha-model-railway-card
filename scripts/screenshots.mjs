@@ -1,6 +1,7 @@
-// Generates light + dark screenshots for ha-model-railway-card (run in CI by the Screenshots workflow).
+// Generates light + dark screenshots for ha-model-railway-card and the GIFs of its header (needs ffmpeg; run in CI by the Screenshots workflow).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { recordGif } from "./gif.mjs";
 
 // The example of the README, with the states of its entities.
 const MOCK_CFG = {
@@ -85,6 +86,15 @@ try {
     );
   });
 
+  // The colours of the light or the dark theme, for the page and the card.
+  const paint = (dark) =>
+    page.evaluate((dark) => {
+      document.body.style.setProperty("--bg", dark ? "#11151b" : "#eef1f5");
+      document.body.style.setProperty("--card-background-color", dark ? "#1c2128" : "#ffffff");
+      document.body.style.setProperty("--primary-text-color", dark ? "#e6ebf2" : "#1c222b");
+      document.body.style.setProperty("--secondary-text-color", dark ? "#9aa6b5" : "#5a6577");
+    }, dark);
+
   const shots = [
     ["plan", "model-railway-card", { ...MOCK_CFG, layout: "plan" }],
     ["blocks", "model-railway-card", { ...MOCK_CFG, layout: "blocks" }],
@@ -94,12 +104,9 @@ try {
 
   for (const [name, tag, config] of shots) {
     for (const dark of [false, true]) {
+      await paint(dark);
       await page.evaluate(
         async ({ tag, config, dark, states }) => {
-          document.body.style.setProperty("--bg", dark ? "#11151b" : "#eef1f5");
-          document.body.style.setProperty("--card-background-color", dark ? "#1c2128" : "#ffffff");
-          document.body.style.setProperty("--primary-text-color", dark ? "#e6ebf2" : "#1c222b");
-          document.body.style.setProperty("--secondary-text-color", dark ? "#9aa6b5" : "#5a6577");
           const el = document.createElement(tag);
           el.setConfig(config);
           const hass = {
@@ -125,6 +132,28 @@ try {
       const out = `screenshots/${name}${dark ? "-dark" : ""}.png`;
       const pixels = await page.locator(tag).screenshot({ animations: "disabled" });
       if (!existsSync(out) || !readFileSync(out).equals(pixels)) writeFileSync(out, pixels);
+    }
+  }
+  // What moves in the header: one GIF per animation.
+  const gifs = [
+    ["train", 12000, MOCK_CFG],
+  ];
+  // Wide enough for the whole scene: a narrow card hides its left part.
+  await page.setViewportSize({ width: 552, height: 800 });
+  for (const [name, period, config] of gifs) {
+    for (const dark of [false, true]) {
+      await paint(dark);
+      await page.evaluate(
+        async ({ config, dark, states }) => {
+          const el = document.createElement("model-railway-card");
+          el.setConfig(config);
+          el.hass = { language: "en", states, themes: { darkMode: dark } };
+          document.getElementById("root").replaceChildren(el);
+          await new Promise((r) => setTimeout(r, 80));
+        },
+        { config, dark, states: MOCK_STATES },
+      );
+      await recordGif(page, "model-railway-card", `screenshots/${name}${dark ? "-dark" : ""}.gif`, period);
     }
   }
   await page.close();

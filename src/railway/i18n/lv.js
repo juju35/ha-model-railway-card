@@ -13,6 +13,7 @@ export default {
   "ed_title": "Virsraksts",
   "ed_layout": "Izkārtojums",
   "ed_mqtt_prefix": "MQTT prefikss",
+  "ed_animations": "Animācijas",
   "ed_illustration": "Rādīt ilustrāciju",
   "ed_illustration_theme": "Ilustrācijas tēma",
   "ed_zoom": "Detalizācijas poga",

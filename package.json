@@ -1,6 +1,6 @@
 {
   "name": "ha-model-railway-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Home Assistant Lovelace card for model railway track plans, block occupancy, and JMRI MQTT turnout/signal control",
   "type": "module",
   "main": "dist/model-railway-card.js",

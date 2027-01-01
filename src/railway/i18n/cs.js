@@ -13,6 +13,7 @@ export default {
   "ed_title": "Název",
   "ed_layout": "Rozvržení",
   "ed_mqtt_prefix": "MQTT předpona",
+  "ed_animations": "Animace",
   "ed_illustration": "Zobrazit ilustraci",
   "ed_illustration_theme": "Téma ilustrace",
   "ed_zoom": "Tlačítko podrobností",
