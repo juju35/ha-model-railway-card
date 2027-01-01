@@ -15,7 +15,7 @@ export function zoomButton(open, t) {
 }
 
 // The layout on its table, in the hobby room. `occupied`: the train is on the line; `thrown`: one lever for each of the
-// first three turnouts, leaning to the right once thrown.
+// first three turnouts, leaning to the right once thrown, upright when its position is not known.
 const drawRailway = ({ night, occupied, thrown }) => {
   srand(41);
   const bricks = (x, y, w, h, l) => { let d = ""; for (let r = 0; r * 4 < h; r++) { d += `M${x} ${y + r * 4}H${x + w}`; for (let i = r % 2 ? 4 : 0; i < w; i += 8) d += `M${x + i} ${y + r * 4}v4`; } return line(d, l, 0.45); };
@@ -39,8 +39,10 @@ const drawRailway = ({ night, occupied, thrown }) => {
     line("M26.5-36.6V-39M26.5-36.6H28.4", "#39424b", 0.7) + [4, 13, 35, 44].map((x) => rect(x, -20, 5, 8, "#7fa8bb") +
     line(`M${x + 2.5}-20v8M${x}-16h5`, "#f6efe0", 0.7) + rect(x - 0.8, -12, 6.6, 1, "#b79b70")).join("") + rect(22, -15, 9, 15, "#5f7f5a") +
     line("M26.5-15V0", "#45603f", 0.7) + shape("M-6-10L-2-13H54L58-10V-8.6H-6Z", "#5f7f5a", 'opacity="0"');
-  const lever = (x, over) => rect(x - 2, 71.4, 4, 7, "#232c33", 1) + line(`M${x} 75L${x + (over ? 2.4 : -2.4)} 70.4`, "#d5dbe0", 1.2) +
-    disc(x + (over ? 2.4 : -2.4), 70.2, 1.4, over ? "#f0a53c" : "#35b06a");
+  const lever = (x, over) => {
+    const to = x + (over == null ? 0 : over ? 2.4 : -2.4);
+    return rect(x - 2, 71.4, 4, 7, "#232c33", 1) + line(`M${x} 75L${to} 70.4`, "#d5dbe0", 1.2) + disc(to, 70.2, 1.4, over == null ? "#8a939c" : over ? "#f0a53c" : "#35b06a");
+  };
   const levers = thrown.map((over, i) => lever(340 + i * 12, over)).join("");
   const windows = [4, 13, 35, 44].map((x) => rect(292 + x * 0.86, 36.8, 4.3, 6.9, "#ffd98a") + line(`M${round(292 + (x + 2.5) * 0.86)} 36.8v6.9`, "#8a6a3a", 0.5)).join("");
   const train = times(8, (i) => rect(428 + (-45 + i * 10) * 0.9, 42.5, 7.2, 4.8, "#ffe2a0", 0.8)) + disc(476, 51, 1.5, "#fff3c4");

@@ -42,7 +42,7 @@ export class ModelRailwayCard extends CardBase {
     const { turnout, next } = target.closest("[data-turnout]")?.dataset ?? {};
     const t = this._turnouts.find((x) => x.id === turnout);
     if (!t || !this._hass) return;
-    if (t.switch) this._hass.callService("homeassistant", "toggle", {}, { entity_id: t.entity });
+    if (t.switch) this._hass.callService("homeassistant", next === "THROWN" ? "turn_on" : "turn_off", {}, { entity_id: t.entity });
     else this._hass.callService("mqtt", "publish", { topic: t.topic, payload: next });
     const sent = { state: next, from: this._hass.states?.[t.entity] };
     this._sent[t.id] = sent;
@@ -60,21 +60,33 @@ export class ModelRailwayCard extends CardBase {
     return this.mini && !this.open ? 2 : 5;
   }
 
+  // The word of Home Assistant for an entity that does not answer.
+  _silent() {
+    return this._hass?.localize?.("state.default.unavailable") || "—";
+  }
+
+  // A turnout whose position is not known is sent to either side; a switch that is not there cannot be.
+  _orders(t, label) {
+    const button = (next, text) => `<button type="button" data-turnout="${esc(t.id)}" data-next="${next}">${esc(text)}</button>`;
+    if (!t.unknown) return button(t.thrown ? "CLOSED" : "THROWN", label);
+    if (t.switch) return `<span class="sbadge">${esc(this._silent())}</span>`;
+    return `<span class="btn-row">${button("CLOSED", this._t("closed"))}${button("THROWN", this._t("thrown"))}</span>`;
+  }
+
   _planBody(blocks, turnouts) {
     const segs = blocks
       .map((b, i) => {
         const x = 14 + i * 95;
-        return `<line x1="${x}" y1="32" x2="${x + 78}" y2="32" stroke="${b.occupied ? "#d97706" : "#0f766e"}" stroke-width="6" stroke-linecap="round"/>
+        return `<line x1="${x}" y1="32" x2="${x + 78}" y2="32" stroke="${b.unknown ? "#8a939c" : b.occupied ? "#d97706" : "#0f766e"}" stroke-width="6" stroke-linecap="round"/>
           <text x="${x + 39}" y="52" text-anchor="middle" font-size="10" fill="currentColor">${esc(b.name.length > 16 ? `${b.name.slice(0, 15)}…` : b.name)}</text>`;
       })
       .join("");
     const planTile = `<div class="tile"><svg class="schematic" viewBox="0 0 ${Math.max(320, 23 + blocks.length * 95)} 64">${segs || `<line x1="16" y1="32" x2="304" y2="32" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>`}</svg></div>`;
     const tList = turnouts
       .map((t) => {
-        const next = t.thrown ? "CLOSED" : "THROWN";
         const label = t.thrown ? this._t("thrown") : this._t("closed");
         return `<div class="tile tone-${t.tone}">
-          <div class="kv"><strong>${esc(t.name)}</strong><button type="button" data-turnout="${esc(t.id)}" data-next="${next}">${esc(label)}</button></div>
+          <div class="kv"><strong>${esc(t.name)}</strong>${this._orders(t, label)}</div>
         </div>`;
       })
       .join("");
@@ -86,7 +98,7 @@ export class ModelRailwayCard extends CardBase {
     return `<div class="list">${blocks
       .map(
         (b) => `<div class="tile tone-${b.tone}">
-          <div class="kv"><strong>${esc(b.name)}</strong><span class="sbadge">${esc(b.occupied ? this._t("occupied") : this._t("clear"))}</span></div>
+          <div class="kv"><strong>${esc(b.name)}</strong><span class="sbadge">${esc(b.unknown ? this._silent() : b.occupied ? this._t("occupied") : this._t("clear"))}</span></div>
           ${b.train ? `<div class="kv" style="margin-top:3px"><span>${esc(b.train)}</span></div>` : ""}
         </div>`,
       )
@@ -97,10 +109,9 @@ export class ModelRailwayCard extends CardBase {
     if (!turnouts.length) return `<div class="empty">${esc(this._t("empty"))}</div>`;
     return `<div class="grid">${turnouts
       .map((t) => {
-        const next = t.thrown ? "CLOSED" : "THROWN";
         return `<div class="tile tone-${t.tone}">
-          <div class="kv"><strong>${esc(t.name)}</strong><span class="sbadge">${esc(t.thrown ? this._t("thrown") : this._t("closed"))}</span></div>
-          <div class="kv" style="margin-top:6px"><button type="button" data-turnout="${esc(t.id)}" data-next="${next}">${esc(this._t("toggle"))}</button></div>
+          <div class="kv"><strong>${esc(t.name)}</strong><span class="sbadge">${esc(t.unknown ? this._silent() : t.thrown ? this._t("thrown") : this._t("closed"))}</span></div>
+          <div class="kv" style="margin-top:6px">${this._orders(t, this._t("toggle"))}</div>
         </div>`;
       })
       .join("")}</div>`;
@@ -116,23 +127,23 @@ export class ModelRailwayCard extends CardBase {
     const turnouts = resolveTurnouts(hass, cfg, this._sent);
     this._turnouts = turnouts;
     const occ = blocks.filter((b) => b.occupied).length;
-    const tone = occ > 0 ? "amber" : "ok";
+    const silent = blocks.some((b) => b.unknown);
+    const tone = occ > 0 ? "amber" : silent ? "idle" : "ok";
 
     const title = cfg.title || this._t("card_title");
     const sub = `${occ}/${blocks.length} ${this._t("occupied_short")} · ${turnouts.length} ${this._t("turnouts_short")}`;
-    const pillTxt = occ > 0 ? `${occ} ${this._t("occupied")}` : this._t("clear");
+    const pillTxt = occ > 0 ? `${occ} ${this._t("occupied")}` : silent ? this._silent() : this._t("clear");
 
-    const header = `<header class="banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}">
-      ${cfg.illustration ? `${railwayScene({ night, uid: this._uid, occupied: occ > 0, thrown: turnouts.slice(0, 3).map((x) => x.thrown) })}<div class="scrim"></div>` : ""}
-      <div class="head">
+    const look = `banner${night ? " night" : ""}${cfg.illustration ? "" : " plain"} tone-${tone}`;
+    const art = cfg.illustration ? `${railwayScene({ night, uid: this._uid, occupied: occ > 0, thrown: turnouts.slice(0, 3).map((x) => (x.unknown ? null : x.thrown)) })}<div class="scrim"></div>` : "";
+    const head = `<div class="head">
         <div class="badge">${svgPath(MR_ICONS.train)}</div>
         <div class="titles">
           <div class="trow"><span class="name">${esc(title)}</span><span class="pill"><span class="dot"></span>${esc(pillTxt)}</span></div>
           <div class="sub">${esc(sub)}</div>
         </div>
       </div>
-      ${this.mini && cfg.zoom ? zoomButton(this.open, (k) => this._t(k)) : ""}
-    </header>`;
+      ${this.mini && cfg.zoom ? zoomButton(this.open, (k) => this._t(k)) : ""}`;
 
     let body = "";
     if (!this.mini || this.open) {
@@ -145,6 +156,6 @@ export class ModelRailwayCard extends CardBase {
       body = `<div class="body">${inner}</div>`;
     }
 
-    this._fill(`${dark ? "dark" : ""} tone-${tone}`.trim(), `${header}${body}`);
+    this._fill(`${dark ? "dark" : ""} tone-${tone}`.trim(), { look, art, head, body });
   }
 }

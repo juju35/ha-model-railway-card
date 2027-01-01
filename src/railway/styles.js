@@ -17,6 +17,7 @@ ha-card { display: block; overflow: hidden; position: relative; container: mrcar
 .tone-ok { --c: var(--ok); }
 .tone-amber { --c: var(--amber); }
 .tone-alert { --c: var(--red); }
+.btn-row { display: flex; gap: 6px; }
 .tone-idle { --c: var(--idle); }
 .icon { width: 18px; height: 18px; fill: currentColor; flex: none; }
 

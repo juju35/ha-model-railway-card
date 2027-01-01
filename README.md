@@ -166,7 +166,7 @@ turnouts:
 
 ## How it works
 
-Throwing a turnout publishes `THROWN` or `CLOSED` on its topic, or toggles its switch. Without an entity, the card can only show the last order sent from this screen.
+Throwing a turnout publishes `THROWN` or `CLOSED` on its topic, or turns its switch on or off. An entity that does not answer is shown as such, never as clear or closed. Without an entity, the card can only show the last order sent from this screen.
 
 The card is redrawn only when something it shows has changed: the other updates of Home Assistant cost nothing, and the page never scrolls by itself.
 
