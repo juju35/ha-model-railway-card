@@ -13,6 +13,7 @@ export default {
   "ed_title": "Title",
   "ed_layout": "Layout",
   "ed_mqtt_prefix": "MQTT topic prefix",
+  "ed_animations": "Animations",
   "ed_illustration": "Show illustration",
   "ed_illustration_theme": "Illustration theme",
   "ed_zoom": "Detail button",

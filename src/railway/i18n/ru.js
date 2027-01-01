@@ -13,6 +13,7 @@ export default {
   "ed_title": "Заголовок",
   "ed_layout": "Макет",
   "ed_mqtt_prefix": "Префикс MQTT",
+  "ed_animations": "Анимации",
   "ed_illustration": "Показать иллюстрацию",
   "ed_illustration_theme": "Тема иллюстрации",
   "ed_zoom": "Кнопка подробностей",

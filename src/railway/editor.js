@@ -3,6 +3,7 @@ import { words } from "./base.js";
 const EDITOR_DEFAULTS = {
   layout: "plan",
   illustration: true,
+  animations: true,
   illustration_theme: "auto",
   zoom: true,
 };
@@ -52,6 +53,7 @@ export class ModelRailwayCardEditor extends HTMLElement {
       select("layout", ["plan", "blocks", "turnouts"], "layout_"),
       { name: "mqtt_prefix", selector: { text: {} } },
       { name: "illustration", selector: { boolean: {} } },
+      { name: "animations", selector: { boolean: {} } },
       select("illustration_theme", ["auto", "day", "night"], "theme_"),
       ...(this.mini ? [{ name: "zoom", selector: { boolean: {} } }] : []),
     ];

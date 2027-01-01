@@ -309,3 +309,25 @@ test("what does not answer is never shown as clear, and a turnout goes to either
   assert.deepEqual(out, { text: "Unavailable", buttons: ["CLOSED", "THROWN"], tone: "tone-idle" });
   await page.close();
 });
+
+test("a turnout thrown does not send the train back to its start", { skip }, async () => {
+  const page = await open();
+  const out = await page.evaluate(async () => {
+    const el = document.createElement("model-railway-card");
+    el.setConfig({ blocks: [{ name: "A", entity_id: "binary_sensor.a" }], turnouts: [{ name: "T", entity_id: "switch.t" }] });
+    el.hass = window.makeHass({ "binary_sensor.a": { state: "on", attributes: {} }, "switch.t": { state: "off", attributes: {} } });
+    document.getElementById("root").append(el);
+    await window.frames2();
+    const running = () => el.shadowRoot.getAnimations({ subtree: true });
+    await new Promise((r) => setTimeout(r, 500));
+    const before = el.shadowRoot.querySelector(".train");
+    const at = running()[0].currentTime;
+    el.hass = window.makeHass({ "binary_sensor.a": { state: "on", attributes: {} }, "switch.t": { state: "on", attributes: {} } });
+    await window.frames2();
+    return { redrawn: before !== el.shadowRoot.querySelector(".train"), ahead: running()[0].currentTime - at };
+  });
+  assert.ok(out.redrawn);
+  assert.ok(out.ahead > 0 && out.ahead < 2000, String(out.ahead));
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

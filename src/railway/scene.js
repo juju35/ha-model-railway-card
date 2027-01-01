@@ -54,12 +54,12 @@ const drawRailway = ({ night, occupied, thrown }) => {
       line("M482.6 46Q482.6 36.6 491 36.6T499.4 46", "#c3c8b6", 1.8, 'stroke-dasharray="2.4 .7"') + `<g class="wide">${tree(262, 54, 21) + tree(276, 52, 16, AUTUMN) + place(292, 54, station, 0.86)}</g>` +
       fir(352, 51, 18) + fir(360, 52, 14) + rect(284, 53.6, 66, 2.4, "#c9ccc9") + line("M236 59.4H520M388 59.4Q410 58.6 430 52.6T520 50", "#7a5638", 3.4, 'stroke-dasharray="1.6 2"') +
       line("M236 58.4H520M236 60.6H520M388 58.6Q410 57.8 430 51.8T520 49.2M394 60.4Q414 59 433 53.8T520 51.2", "#6d757d", 0.8) +
-      (occupied ? place(428, 59.6, emu, 0.9) : "") + rect(226, 62, 294, 5, "#b98a58") + line("M240 64h40M310 65h60M400 64h50", "#96693c", 0.5) +
+      (occupied ? `<g class="train">${place(428, 59.6, emu, 0.9)}</g>` : "") + rect(226, 62, 294, 5, "#b98a58") + line("M240 64h40M310 65h60M400 64h50", "#96693c", 0.5) +
       rect(226, 66.4, 294, 1.2, "#7f5831") + shape("M244 67.6H252L250 82H245ZM500 67.6H508L507 82H502Z", "#a87948") +
       rect(330, 68, 64, 13, "#39464f", 2) + rect(330, 68, 64, 2, "#5d6d78", 1) + levers + disc(383, 75, 4.2, "#d5dbe0") +
       line("M383 75L385.4 72", "#39424b", 1),
     ground: parquet(),
-    glow: night ? `<g class="wide">${windows}</g>${occupied ? train : ""}` : "",
+    glow: night ? `<g class="wide">${windows}</g>${occupied ? `<g class="train">${train}</g>` : ""}` : "",
     indoors: true,
   };
 };

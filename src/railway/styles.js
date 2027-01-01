@@ -102,4 +102,10 @@ button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .banner .scene { display: none; }
   .grid { grid-template-columns: 1fr; }
 }
+
+/* What moves in the header. « animations: false » stops it too (card-picker.js). */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes train { 0%, 8% { transform: none; } 24%, 30% { transform: translateX(145px); } 52%, 72% { transform: translateX(-112px); } 92%, 100% { transform: none; } }
+  .scene .train { animation: train 12s ease-in-out infinite; }
+}
 `;

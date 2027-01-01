@@ -65,3 +65,9 @@ test("the scene is never enlarged: on a wide card, its background goes on to the
   assert.match(mod.MR_CSS, /\.banner \.scene \{[^}]*width: max\(100%, 520px\)/);
   assert.equal(distCode.includes("xMaxYMax slice"), false);
 });
+
+test("the train only runs while a block is occupied", () => {
+  const scene = (state) => railwayScene({ night: false, uid: "t1", ...state });
+  assert.ok(scene({ occupied: true, thrown: [] }).includes('class="train"'));
+  assert.ok(!scene({ occupied: false, thrown: [] }).includes('class="train"'));
+});

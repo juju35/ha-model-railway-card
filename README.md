@@ -126,6 +126,7 @@ turnouts:
 | `blocks` | both | — | **YAML only.** The blocks (see below) |
 | `turnouts` | both | — | **YAML only.** The turnouts (see below) |
 | `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
+| `animations` | both | `true` | The train of the header runs, stops at the station and leaves again while a block is occupied. `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | `auto` (night with a dark theme, day with a light theme), `day` or `night` |
 | `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it) |
 
@@ -149,6 +150,14 @@ turnouts:
 | `state` | `CLOSED` | State written by hand, without an entity |
 
 ## Screenshots
+
+### Animations
+
+While a block is occupied, the train runs and stops at the station:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/train.gif" alt="while a block is occupied, the train runs and stops at the station, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/train-dark.gif" alt="while a block is occupied, the train runs and stops at the station, dark" width="380"> |
 
 ### Model Railway
 
