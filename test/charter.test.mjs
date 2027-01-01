@@ -55,3 +55,8 @@ test("the scene follows what the card knows", () => {
   assert.equal(levers(svg, "#f0a53c") - levers(none, "#f0a53c"), 1);
   assert.equal(levers(svg, "#35b06a") - levers(none, "#35b06a"), 2);
 });
+
+test("the ground bar keeps one plain colour: the veil behind the title stops above it", () => {
+  const veil = mod.MR_CSS.match(/\.banner \.scrim \{([^}]*)\}/)[1];
+  assert.match(veil, /inset: 0 0 max\(8px, 1\.539cqw\)/);
+});
