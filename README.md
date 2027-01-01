@@ -21,20 +21,41 @@ Show occupied sections on a track plan and control points and signals through JM
 
 | Card | Type | What it shows |
 |---|---|---|
-| Model Railway | `custom:model-railway-card` | Full card with three layouts: `plan`, `blocks`, `turnouts` |
-| Model Railway Mini | `custom:model-railway-mini-card` | Compact 90 px illustrated header with expandable zoom button |
+| Model Railway | `custom:model-railway-card` | The illustrated header, then one of three layouts: `plan`, `blocks`, `turnouts` |
+| Model Railway Mini | `custom:model-railway-mini-card` | The header alone; a button unfolds the full card |
 
 ## Features
 
-- **Three layouts**: `plan`, `blocks`, `turnouts`
-- **Mini card** (`custom:model-railway-mini-card`) with expandable `.zoom` toggle
-- **Visual editor** for title, layout, illustration theme, and mini card behavior
-- **90 px illustrated day/night SVG header** with light/dark theme support
-- **22 languages** with English inline and 21 lazy-loaded translation bundles
+- **Turnouts through JMRI over MQTT**, or through the switches of Home Assistant
+- **The order is shown at once**, then the state of the sensor: after 5 s without an answer, the card shows the real state again
+- Visual editor for both cards
+- Light and dark themes
+- 22 languages, those of Home Assistant; English is used for the others
+- No external dependency: the scenes and the icons are drawn in SVG
+
+### Model Railway
+
+- **Track plan (`plan`)**: The blocks on the line, and the turnouts to throw.
+- **Blocks (`blocks`)**: Free or occupied, with the train.
+- **Turnouts (`turnouts`)**: Closed or thrown, one tap to change.
+
+### Model Railway Mini
+
+- The same header, alone, 90 px high
+- A detail button that unfolds the full card, and folds it back
+
+## Supported integrations
+
+| Integration | What the cards read |
+|---|---|
+| [MQTT](https://www.home-assistant.io/integrations/mqtt/) with [JMRI](https://www.jmri.org/) | Orders of the turnouts, `THROWN` or `CLOSED`, and the blocks and turnouts you declare as entities |
+| Any `switch` or `input_boolean` | A turnout: `on` is thrown |
+| Any `binary_sensor` or `sensor` | A block: `on` or `occupied`, with the train in a `train` attribute |
 
 ## Prerequisites
 
-- Home Assistant 2024.1.0 or newer and an MQTT broker connected to JMRI (optional for previewing).
+- Home Assistant 2024.8.0 or newer.
+- For JMRI, the [MQTT](https://www.home-assistant.io/integrations/mqtt/) integration on the same broker. By default, Home Assistant lets only administrators publish on MQTT from a dashboard: the other users see the plan but cannot throw a turnout that goes through MQTT.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -64,36 +85,104 @@ Or manually:
 
 ## Configuration
 
+### Visual editor
+
+Both cards have a visual editor. The options marked **YAML only** below are written in the code editor.
+
+### Minimal
+
 ```yaml
 type: custom:model-railway-card
-layout: plan # plan | blocks | turnouts
-illustration: true
-illustration_theme: auto # auto | day | night
 ```
+
+### Full example
+
+```yaml
+type: custom:model-railway-card
+layout: plan
+blocks:
+  - entity_id: binary_sensor.viaduct
+    name: Viaduct
+    train: TGV 44
+  - entity_id: binary_sensor.yard
+    name: Yard
+turnouts:
+  - id: LT3
+    name: East Junction
+    entity_id: sensor.turnout_lt3
+  - id: LT4
+    name: Depot Spur
+    entity_id: switch.depot_spur
+```
+
+### Options reference
+
+| Option | Card | Default | Description |
+|---|---|---|---|
+| `title` | both | `Model Railway` | Title of the card |
+| `layout` | both | `plan` | `plan`, `blocks` or `turnouts` |
+| `mqtt_prefix` | both | `/trains/track/turnout` | Topic of the turnouts, without the last `/`; the id of the turnout is added to it |
+| `blocks` | both | — | **YAML only.** The blocks (see below) |
+| `turnouts` | both | — | **YAML only.** The turnouts (see below) |
+| `illustration` | both | `true` | The illustrated header; `false` for a classic header with a round icon |
+| `illustration_theme` | both | `auto` | `auto` (night with a dark theme, day with a light theme), `day` or `night` |
+| `zoom` | mini | `true` | Detail button at the top right: unfolds the full card and back (`false` removes it) |
+
+### Keys of a block (`blocks`)
+
+| Key | Default | Description |
+|---|---|---|
+| `entity_id` | — | The sensor of the block |
+| `name` | that of the entity | Name |
+| `train` | — | Train on it, when the sensor does not say |
+| `occupied` | `false` | State written by hand, without an entity |
+
+### Keys of a turnout (`turnouts`)
+
+| Key | Default | Description |
+|---|---|---|
+| `id` | the entity | System name in JMRI, such as `LT3`; the end of the topic |
+| `entity_id` | — | Its state. A `switch` or an `input_boolean` is also thrown by Home Assistant, unless there is a `topic` or an `mqtt_prefix` |
+| `name` | that of the entity | Name |
+| `topic` | `mqtt_prefix`/`id` | Its own topic |
+| `state` | `CLOSED` | State written by hand, without an entity |
 
 ## Screenshots
 
-| Plan | Blocks | Turnouts | Mini |
-| --- | --- | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan.png" alt="Model Railway plan" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks.png" alt="Model Railway blocks" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts.png" alt="Model Railway turnouts" width="200"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini-dark.png"><img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini.png" alt="Model Railway mini" width="200"></picture> |
+### Model Railway
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan.png" alt="Model Railway, track plan, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/plan-dark.png" alt="Model Railway, track plan, dark" width="380"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks.png" alt="Model Railway, blocks, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/blocks-dark.png" alt="Model Railway, blocks, dark" width="380"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts.png" alt="Model Railway, turnouts, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/turnouts-dark.png" alt="Model Railway, turnouts, dark" width="380"> |
+
+### Model Railway Mini
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini.png" alt="Model Railway Mini, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-model-railway-card/main/screenshots/mini-dark.png" alt="Model Railway Mini, dark" width="380"> |
 
 ## How it works
 
-Block occupancy and turnout states are resolved from configured entities or YAML values. Clicking a turnout button publishes `CLOSED`/`THROWN` to your JMRI MQTT topic prefix. Only configured entities trigger redraws.
+Throwing a turnout publishes `THROWN` or `CLOSED` on its topic, or toggles its switch. Without an entity, the card can only show the last order sent from this screen.
+
+The card is redrawn only when something it shows has changed: the other updates of Home Assistant cost nothing, and the page never scrolls by itself.
 
 ## Development
 
 ```bash
 npm ci
+npm run build
 npm run check
 npm test
 ```
 
-Screenshots are generated automatically by the **Screenshots** workflow via `npm run screenshots`.
+The screenshots are rendered by the **Screenshots** workflow (`npm run screenshots`): do not commit them by hand.
 
 ### Releasing
 
-1. Bump `version` in `package.json` (and `package-lock.json`)
+1. Bump `version` in `package.json` and run `npm install` for `package-lock.json`
 2. Add a `## <version> - <date>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-model-railway-card/blob/main/CHANGELOG.md)
 3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`)
 
