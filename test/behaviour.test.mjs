@@ -319,6 +319,7 @@ test("a turnout thrown does not send the train back to its start", { skip }, asy
     document.getElementById("root").append(el);
     await window.frames2();
     const running = () => el.shadowRoot.getAnimations({ subtree: true });
+    await new Promise((r) => setTimeout(r, 500));
     const before = el.shadowRoot.querySelector(".train");
     const at = running()[0].currentTime;
     el.hass = window.makeHass({ "binary_sensor.a": { state: "on", attributes: {} }, "switch.t": { state: "on", attributes: {} } });
