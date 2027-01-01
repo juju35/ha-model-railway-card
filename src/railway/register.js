@@ -1,10 +1,24 @@
 import { pickerDefine } from "../card-picker.js";
 import { ModelRailwayCard } from "./card.js";
-import { ModelRailwayMiniCard } from "./mini.js";
 import { ModelRailwayCardEditor } from "./editor.js";
+import { ModelRailwayMiniCard } from "./mini.js";
 
-if (!customElements.get("model-railway-card-editor")) {
-  customElements.define("model-railway-card-editor", ModelRailwayCardEditor);
+const MODEL_RAILWAY_CARD_VERSION = "__VERSION__";
+
+pickerDefine("model-railway-card-editor", ModelRailwayCardEditor);
+for (const [type, Card] of [
+  ["model-railway-card", ModelRailwayCard],
+  ["model-railway-mini-card", ModelRailwayMiniCard],
+]) {
+  pickerDefine(type, Card);
+  (window.customCards ??= []).push({
+    type,
+    version: MODEL_RAILWAY_CARD_VERSION,
+    name: type === "model-railway-card" ? "Model Railway" : "Model Railway Mini",
+    preview: true,
+    description: "Show occupied sections on a track plan and control points and signals through JMRI over MQTT",
+    documentationURL: "https://github.com/juju35/ha-model-railway-card",
+  });
 }
-pickerDefine("model-railway-card", ModelRailwayCard, "Model Railway", "Show occupied sections on a track plan and control points and signals through JMRI over MQTT.");
-pickerDefine("model-railway-mini-card", ModelRailwayMiniCard, "Model Railway (Mini)", "Compact model railway header with expandable track plan.", false);
+
+console.info(`%c HA-MODEL-RAILWAY-CARD %c v${MODEL_RAILWAY_CARD_VERSION} `, "background:#0f766e;color:#fff;font-weight:700", "");

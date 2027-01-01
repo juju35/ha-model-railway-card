@@ -1,9 +1,15 @@
 import { ModelRailwayCard } from "./card.js";
 
 export class ModelRailwayMiniCard extends ModelRailwayCard {
-  constructor() {
-    super();
-    this.mini = true;
-    this.open = false;
+  mini = true;
+
+  static getConfigElement() {
+    const editor = ModelRailwayCard.getConfigElement();
+    editor.mini = true;
+    return editor;
+  }
+
+  getGridOptions() {
+    return this.open ? { columns: 12, min_columns: 6 } : { columns: 6, min_columns: 6 };
   }
 }

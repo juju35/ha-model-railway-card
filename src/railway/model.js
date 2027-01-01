@@ -2,9 +2,10 @@
 
 const LAYOUTS = new Set(["plan", "blocks", "turnouts"]);
 
+const rows = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+
 export function resolveBlocks(hass, config = {}) {
-  const list = Array.isArray(config.blocks) ? config.blocks : [];
-  return list.map((b, i) => {
+  return rows(config.blocks).map((b, i) => {
     const st = b.entity_id ? hass?.states?.[b.entity_id] : null;
     const occupied = st ? st.state === "on" || st.state === "occupied" : Boolean(b.occupied);
     return {
@@ -17,16 +18,19 @@ export function resolveBlocks(hass, config = {}) {
   });
 }
 
-export function resolveTurnouts(hass, config = {}, overrides = {}) {
-  const list = Array.isArray(config.turnouts) ? config.turnouts : [];
-  return list.map((t, i) => {
+export function resolveTurnouts(hass, config = {}, sent = {}) {
+  return rows(config.turnouts).map((t, i) => {
     const id = t.id || t.entity_id || `T${i + 1}`;
     const st = t.entity_id ? hass?.states?.[t.entity_id] : null;
-    const state = overrides[id] ?? (st ? st.state : t.state || "CLOSED");
+    const waiting = sent[id] && sent[id].from === (st ?? undefined);
+    const state = waiting ? sent[id].state : st ? st.state : t.state || "CLOSED";
     const thrown = String(state).toUpperCase() === "THROWN" || state === "on";
     return {
       id,
       name: t.name || st?.attributes?.friendly_name || `Turnout ${i + 1}`,
+      entity: t.entity_id || null,
+      // A switch is turned over by Home Assistant itself, unless a topic is given.
+      switch: /^(switch|input_boolean)\./.test(t.entity_id || "") && !t.topic && !config.mqtt_prefix,
       topic: t.topic || `${config.mqtt_prefix || "/trains/track/turnout"}/${id}`,
       thrown,
       tone: thrown ? "amber" : "ok",
@@ -40,11 +44,10 @@ export function normalizeConfig(config = {}) {
   return {
     ...config,
     layout,
-    mqtt_prefix: config.mqtt_prefix || "/trains/track/turnout",
     illustration: config.illustration !== false,
     illustration_theme: theme,
     zoom: config.zoom !== false,
-    blocks: Array.isArray(config.blocks) ? config.blocks : [],
-    turnouts: Array.isArray(config.turnouts) ? config.turnouts : [],
+    blocks: rows(config.blocks),
+    turnouts: rows(config.turnouts),
   };
 }

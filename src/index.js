@@ -1,5 +1,6 @@
 import "./card-picker.js";
 import "./railway/i18n/strings.js";
+import "./railway/base.js";
 import "./railway/model.js";
 import "./railway/styles.js";
 import "./railway/scene.js";
