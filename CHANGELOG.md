@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- A block or a turnout whose state is not understood is shown as unknown, no longer as clear or closed
+- The sensors of JMRI are read: `ACTIVE` is occupied, `INACTIVE` is clear. Upper and lower case are the same
+
 ## 1.1.0 - 2027-01-01
 
 ### Features

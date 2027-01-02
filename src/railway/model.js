@@ -4,7 +4,9 @@ const LAYOUTS = new Set(["plan", "blocks", "turnouts"]);
 
 const rows = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 
-const BLOCK_STATES = new Set(["on", "occupied", "off", "clear", "free"]);
+// « active » and « inactive » are those of the sensors of JMRI.
+const OCCUPIED = new Set(["on", "occupied", "active"]);
+const CLEAR = new Set(["off", "clear", "free", "inactive"]);
 const TURNOUT_STATES = new Set(["on", "thrown", "off", "closed"]);
 
 export function resolveBlocks(hass, config = {}) {
@@ -12,8 +14,8 @@ export function resolveBlocks(hass, config = {}) {
     const st = b.entity_id ? hass?.states?.[b.entity_id] : null;
     // An entity that does not answer says nothing of the track: never « clear ».
     const state = String(st?.state ?? "").trim().toLowerCase();
-    const unknown = Boolean(b.entity_id) && !BLOCK_STATES.has(state);
-    const occupied = b.entity_id ? state === "on" || state === "occupied" : Boolean(b.occupied);
+    const unknown = Boolean(b.entity_id) && !OCCUPIED.has(state) && !CLEAR.has(state);
+    const occupied = b.entity_id ? OCCUPIED.has(state) : Boolean(b.occupied);
     return {
       id: b.id || b.entity_id || `B${i + 1}`,
       name: b.name || st?.attributes?.friendly_name || `Block ${i + 1}`,

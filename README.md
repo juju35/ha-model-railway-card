@@ -51,7 +51,7 @@ Show occupied sections on a track plan and control points and signals through JM
 |---|---|
 | [MQTT](https://www.home-assistant.io/integrations/mqtt/) with [JMRI](https://www.jmri.org/) | Orders of the turnouts, `THROWN` or `CLOSED`, and the blocks and turnouts you declare as entities |
 | Any `switch` or `input_boolean` | A turnout: `on` is thrown |
-| Any `binary_sensor` or `sensor` | A block: `on` or `occupied`, with the train in a `train` attribute |
+| Any `binary_sensor` or `sensor` | A block: `on`, `occupied` or `ACTIVE` (the sensors of JMRI) when a train is there, `off`, `clear`, `free` or `INACTIVE` when it is free, with the train in a `train` attribute |
 
 ## Prerequisites
 
