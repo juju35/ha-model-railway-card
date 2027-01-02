@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 - 2027-01-02
 
 ### Fixes
 - A block or a turnout whose state is not understood is shown as unknown, no longer as clear or closed
