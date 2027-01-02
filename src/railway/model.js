@@ -4,14 +4,16 @@ const LAYOUTS = new Set(["plan", "blocks", "turnouts"]);
 
 const rows = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 
-const SILENT = new Set(["unavailable", "unknown"]);
+const BLOCK_STATES = new Set(["on", "occupied", "off", "clear", "free"]);
+const TURNOUT_STATES = new Set(["on", "thrown", "off", "closed"]);
 
 export function resolveBlocks(hass, config = {}) {
   return rows(config.blocks).map((b, i) => {
     const st = b.entity_id ? hass?.states?.[b.entity_id] : null;
     // An entity that does not answer says nothing of the track: never « clear ».
-    const unknown = Boolean(b.entity_id) && (!st || SILENT.has(st.state));
-    const occupied = st ? st.state === "on" || st.state === "occupied" : Boolean(b.occupied);
+    const state = String(st?.state ?? "").trim().toLowerCase();
+    const unknown = Boolean(b.entity_id) && !BLOCK_STATES.has(state);
+    const occupied = b.entity_id ? state === "on" || state === "occupied" : Boolean(b.occupied);
     return {
       id: b.id || b.entity_id || `B${i + 1}`,
       name: b.name || st?.attributes?.friendly_name || `Block ${i + 1}`,
@@ -29,8 +31,9 @@ export function resolveTurnouts(hass, config = {}, sent = {}) {
     const st = t.entity_id ? hass?.states?.[t.entity_id] : null;
     const waiting = sent[id] && sent[id].from === (st ?? undefined);
     const state = waiting ? sent[id].state : st ? st.state : t.state || "CLOSED";
-    const thrown = String(state).toUpperCase() === "THROWN" || state === "on";
-    const unknown = Boolean(t.entity_id) && !waiting && (!st || SILENT.has(st.state));
+    const normalized = String(state).trim().toLowerCase();
+    const thrown = normalized === "thrown" || normalized === "on";
+    const unknown = Boolean(t.entity_id) && !waiting && (!st || !TURNOUT_STATES.has(normalized));
     return {
       id,
       name: t.name || st?.attributes?.friendly_name || `Turnout ${i + 1}`,
